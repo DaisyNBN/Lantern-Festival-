@@ -179,4 +179,7 @@ Thumbs.db
 
 build
 
-.idea
+.ideabuild/
+*.mov
+*.mp4
+.DS_Store
