@@ -54,6 +54,13 @@ void Realtime::finish() {
     m_shader.destroy();
     m_shadowShader.destroy();
     m_shadowMap.cleanup();
+    deleteTextures();
+    m_fbo.destroy();
+    m_pingpong[0].destroy();
+    m_pingpong[1].destroy();
+    m_fullscreenQuad.destroy();
+    m_textureShader.destroy();
+    m_blurShader.destroy();
     this->doneCurrent();
 }
 
@@ -89,6 +96,11 @@ void Realtime::initializeGL() {
     }
     m_glReady = true;
     updateMeshes(true);
+
+    m_textureShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/texture.frag");
+    m_blurShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/blur.frag");
+    m_fullscreenQuad.init();
+    makeFBO();
 }
 
 // pass 1: draw depth from the moon into the shadow map
@@ -102,23 +114,27 @@ void Realtime::renderShadowPass() {
     m_shadowShader.bind();
     m_shadowShader.setMat4("u_lightSpaceMatrix", m_shadowMap.lightSpaceMatrix());
 
-    for (const RenderObject &obj : m_objects) {
-        auto it = m_meshes.find(obj.type);
-        if (it == m_meshes.end()) continue;
-        // glow-only objects (like the moon sphere) shouldn't block the moon
-        if (glm::vec3(obj.material.cDiffuse) == glm::vec3(0.f)) continue;
+    m_shadowShader.setInt("useInstancing", false);
+    if (settings.instancing) {
+        renderBatches(m_shadowShader, true);
+    } else {
+        for (const RenderObject &obj : m_objects) {
+            auto it = m_meshes.find(obj.type);
+            if (it == m_meshes.end()) continue;
+            // glow-only objects (like the moon sphere) shouldn't block the moon
+            if (glm::vec3(obj.material.cDiffuse) == glm::vec3(0.f)) continue;
 
-        m_shadowShader.setMat4("u_model", obj.model);
-        it->second.buffer.draw();
+            m_shadowShader.setMat4("u_model", obj.model);
+            it->second.buffer.draw();
+        }
     }
 
     m_shadowShader.unbind();
     m_shadowMap.endDepthPass();
 }
 
-void Realtime::paintGL() {
-    // Students: anything requiring OpenGL calls every frame should be done here
-    renderShadowPass();
+//draw 3d scenes
+void Realtime::renderScene() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     m_shader.bind();
@@ -143,19 +159,6 @@ void Realtime::paintGL() {
         m_shader.setFloat(prefix + "penumbra", light.penumbra);
     }
 
-    for (const RenderObject &obj : m_objects) {
-        auto it = m_meshes.find(obj.type);
-        if (it == m_meshes.end()) {
-            continue;
-        }
-        m_shader.setMat4("modelMatrix", obj.model);
-        m_shader.setMat3("normalMatrix", obj.normalMatrix);
-        m_shader.setVec3("cAmbient", glm::vec3(obj.material.cAmbient));
-        m_shader.setVec3("cDiffuse", glm::vec3(obj.material.cDiffuse));
-        m_shader.setVec3("cSpecular", glm::vec3(obj.material.cSpecular));
-        m_shader.setFloat("shininess", obj.material.shininess);
-        it->second.buffer.draw();
-    }
     // hand the shadow map to default.frag
     m_shadowMap.bindTexture(SHADOW_TEX_UNIT);
     m_shader.setInt("u_shadowMap", SHADOW_TEX_UNIT);
@@ -170,7 +173,60 @@ void Realtime::paintGL() {
                     / std::max(settings.pcfRadius, 1);
     m_shader.setFloat("u_pcfStep", pcfStep);
 
+    m_shader.setInt("useInstancing", false);
+    if (settings.instancing) {
+        renderBatches(m_shader, false);                         // instancing ON: few draw calls
+    } else {
+        for (const RenderObject &obj : m_objects) {
+            auto it = m_meshes.find(obj.type);
+            if (it == m_meshes.end()) {
+                continue;
+            }
+            m_shader.setMat4("modelMatrix", obj.model);
+            m_shader.setMat3("normalMatrix", obj.normalMatrix);
+            setMaterialUniforms(obj.material, obj.texId);
+            it->second.buffer.draw();
+        }
+    }
+
     m_shader.unbind();
+}
+
+void Realtime::setMaterialUniforms(const SceneMaterial &m, GLuint texId) {
+    m_shader.setVec3("cAmbient", glm::vec3(m.cAmbient));
+    m_shader.setVec3("cDiffuse", glm::vec3(m.cDiffuse));
+    m_shader.setVec3("cSpecular", glm::vec3(m.cSpecular));
+    m_shader.setFloat("shininess", m.shininess);
+
+    bool useTex = (texId != 0);
+    m_shader.setInt("useTexture", useTex);
+    if (useTex) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texId);
+        m_shader.setInt("tex", 0);
+        m_shader.setVec2("repeatUV", glm::vec2(m.textureMap.repeatU, m.textureMap.repeatV));
+        m_shader.setFloat("blend", m.blend);
+    }
+}
+
+void Realtime::paintGL() {
+    // Students: anything requiring OpenGL calls every frame should be done here
+    GLint screenFBO;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &screenFBO);
+
+    renderShadowPass();
+
+    //draw the scene into canvas
+    m_fbo.bind();
+    timedRenderScene();
+    //bloom blur the bright parts (texture 1)
+    GLuint bloomTex = blurBrightParts();
+
+    //draw the canvas onto the screen
+    glBindFramebuffer(GL_FRAMEBUFFER, screenFBO);
+    glViewport(0, 0, m_fboWidth, m_fboHeight);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    paintTexture(m_fbo.texture(0), bloomTex);   // scene + bloom
 }
 
 void Realtime::resizeGL(int w, int h) {
@@ -179,6 +235,7 @@ void Realtime::resizeGL(int w, int h) {
 
     // Students: anything requiring OpenGL calls when the program starts should be done here
     m_camera.setAspectRatio(float(w) / float(h));
+    makeFBO();                          //resize canvas
 }
 
 void Realtime::sceneChanged() {
@@ -190,15 +247,13 @@ void Realtime::sceneChanged() {
     float aspect = float(size().width()) / float(size().height());
     m_camera.init(m_renderData.cameraData, aspect, settings.nearPlane, settings.farPlane);
 
-    m_objects.clear();
-    for (const RenderShapeData &shape : m_renderData.shapes) {
-        RenderObject obj;
-        obj.type = shape.primitive.type;
-        obj.model = shape.ctm;
-        obj.normalMatrix = glm::transpose(glm::inverse(glm::mat3(shape.ctm)));
-        obj.material = shape.primitive.material;
-        m_objects.push_back(obj);
-    }
+    makeCurrent();
+    deleteTextures();
+    m_sceneShapeCount = int(m_renderData.shapes.size());   // json shapes only
+    addGeneratedLanterns();                                 // + hard-coded lanterns
+    loadSceneTextures();
+    rebuildRenderLists();
+
     // the moon = first directional light (same 8-light cap as paintGL)
     m_shadowLightIndex = -1;
     int numLights = std::min(int(m_renderData.lights.size()), 8);
@@ -211,8 +266,9 @@ void Realtime::sceneChanged() {
 
     // fit the moon's view around the whole scene
     std::vector<glm::mat4> models;
-    for (const RenderObject &obj : m_objects) models.push_back(obj.model);
+    for (int i = 0; i < m_sceneShapeCount; i++) models.push_back(m_objects[i].model);
     ShadowMap::boundsFromModelMatrices(models, m_sceneCenter, m_sceneRadius);
+    doneCurrent();
     update(); // asks for a PaintGL() call to occur
 }
 
@@ -223,6 +279,12 @@ void Realtime::settingsChanged() {
         updateMeshes();
         if (settings.shadowMapSize != m_shadowMap.size()) {
             m_shadowMap.resize(settings.shadowMapSize);
+        }
+        // lantern slider moved -> regenerate + regroup
+        if (!settings.sceneFilePath.empty() && settings.lanternCount != m_lastLanternCount) {
+            addGeneratedLanterns();
+            loadSceneTextures();
+            rebuildRenderLists();
         }
         doneCurrent();
     }
@@ -239,6 +301,37 @@ void Realtime::updateMeshes(bool force) {
         mesh.shape->updateParams(m_currParam1, m_currParam2);
         mesh.buffer.upload(mesh.shape->generateShape());
     }
+}
+
+void Realtime::rebuildRenderLists() {
+    m_objects.clear();
+    for (const RenderShapeData &shape : m_renderData.shapes) {
+        RenderObject obj;
+        obj.type = shape.primitive.type;
+        obj.model = shape.ctm;
+        obj.normalMatrix = glm::transpose(glm::inverse(glm::mat3(shape.ctm)));
+        obj.material = shape.primitive.material;
+        if (obj.material.textureMap.isUsed) {
+            auto it = m_textures.find(obj.material.textureMap.filename);
+            if (it != m_textures.end()) obj.texId = it->second;
+        }
+        m_objects.push_back(obj);
+    }
+    buildBatches();
+}
+
+void Realtime::loadSceneTextures() {
+    for (const RenderShapeData &s : m_renderData.shapes) {
+        const SceneFileMap &tm = s.primitive.material.textureMap;
+        if (tm.isUsed && !m_textures.count(tm.filename)) {
+            m_textures[tm.filename] = loadTexture(tm.filename);
+        }
+    }
+}
+
+void Realtime::deleteTextures() {
+    for (auto &[path, id] : m_textures) if (id) glDeleteTextures(1, &id);
+    m_textures.clear();
 }
 
 // ================== Camera Movement!

@@ -13,40 +13,32 @@ void Cube::makeFace(glm::vec3 topLeft, glm::vec3 topRight,
             glm::vec3 tr = tl + right;
             glm::vec3 bl = tl + down;
             glm::vec3 br = tl + right + down;
-            makeTile(tl, tr, bl, br, normal, normal, normal, normal);
+            // u: left -> right, v: bottom -> top
+            float u0 = float(col) / n,       u1 = float(col + 1) / n;
+            float v0 = 1.f - float(row) / n, v1 = 1.f - float(row + 1) / n;
+            makeTile(tl, tr, bl, br, normal, normal, normal, normal,
+                     {u0, v0}, {u1, v0}, {u0, v1}, {u1, v1});
         }
     }
 }
 
 void Cube::setVertexData() {
     //+z face
-    makeFace(glm::vec3(-0.5f,  0.5f,  0.5f),
-             glm::vec3( 0.5f,  0.5f,  0.5f),
-             glm::vec3(-0.5f, -0.5f,  0.5f),
-             glm::vec3( 0.5f, -0.5f,  0.5f));
+    makeFace(glm::vec3(-0.5f,  0.5f,  0.5f), glm::vec3( 0.5f,  0.5f,  0.5f),
+             glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3( 0.5f, -0.5f,  0.5f));
     //-z face
-    makeFace(glm::vec3( 0.5f,  0.5f, -0.5f),
-             glm::vec3(-0.5f,  0.5f, -0.5f),
-             glm::vec3( 0.5f, -0.5f, -0.5f),
-             glm::vec3(-0.5f, -0.5f, -0.5f));
+    makeFace(glm::vec3( 0.5f,  0.5f, -0.5f), glm::vec3(-0.5f,  0.5f, -0.5f),
+             glm::vec3( 0.5f, -0.5f, -0.5f), glm::vec3(-0.5f, -0.5f, -0.5f));
     //+x face
-    makeFace(glm::vec3( 0.5f,  0.5f,  0.5f),
-             glm::vec3( 0.5f,  0.5f, -0.5f),
-             glm::vec3( 0.5f, -0.5f,  0.5f),
-             glm::vec3( 0.5f, -0.5f, -0.5f));
+    makeFace(glm::vec3( 0.5f,  0.5f,  0.5f), glm::vec3( 0.5f,  0.5f, -0.5f),
+             glm::vec3( 0.5f, -0.5f,  0.5f), glm::vec3( 0.5f, -0.5f, -0.5f));
     //-x face
-    makeFace(glm::vec3(-0.5f,  0.5f, -0.5f),
-             glm::vec3(-0.5f,  0.5f,  0.5f),
-             glm::vec3(-0.5f, -0.5f, -0.5f),
-             glm::vec3(-0.5f, -0.5f,  0.5f));
+    makeFace(glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3(-0.5f,  0.5f,  0.5f),
+             glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(-0.5f, -0.5f,  0.5f));
     //+y face
-    makeFace(glm::vec3(-0.5f,  0.5f, -0.5f),
-             glm::vec3( 0.5f,  0.5f, -0.5f),
-             glm::vec3(-0.5f,  0.5f,  0.5f),
-             glm::vec3( 0.5f,  0.5f,  0.5f));
+    makeFace(glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3( 0.5f,  0.5f, -0.5f),
+             glm::vec3(-0.5f,  0.5f,  0.5f), glm::vec3( 0.5f,  0.5f,  0.5f));
     //-y face
-    makeFace(glm::vec3(-0.5f, -0.5f,  0.5f),
-             glm::vec3( 0.5f, -0.5f,  0.5f),
-             glm::vec3(-0.5f, -0.5f, -0.5f),
-             glm::vec3( 0.5f, -0.5f, -0.5f));
+    makeFace(glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3( 0.5f, -0.5f,  0.5f),
+             glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3( 0.5f, -0.5f, -0.5f));
 }

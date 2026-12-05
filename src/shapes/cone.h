@@ -10,4 +10,5 @@ protected:
 
 private:
     void makeSlopeSlice(float currentTheta, float nextTheta);
+    glm::vec3 calcNorm(glm::vec3 pt);
 };

@@ -20,6 +20,8 @@
 #include "camera/camera.h"
 #include "gl/shaderprogram.h"
 #include "gl/shadowmap.h"
+#include "gl/fbo.h"
+#include "gl/texture.h"
 
 
 class Realtime : public QOpenGLWidget
@@ -48,6 +50,9 @@ private:
     void timerEvent(QTimerEvent *event) override;
     void updateMeshes(bool force = false);
     void renderShadowPass();
+    void renderScene();
+    void rebuildRenderLists();
+    void setMaterialUniforms(const SceneMaterial &m, GLuint texId);
 
     // Tick Related Variables
     int m_timer;                                        // Stores timer which attempts to run ~60 times per second
@@ -77,6 +82,7 @@ private:
         glm::mat4 model;
         glm::mat3 normalMatrix;
         SceneMaterial material;
+        GLuint texId = 0;
     };
     std::vector<RenderObject> m_objects;
     Camera m_camera;
@@ -88,4 +94,47 @@ private:
     glm::vec3     m_sceneCenter{0.f};
     float         m_sceneRadius = 1.f;
     static constexpr int SHADOW_TEX_UNIT = 5;
+
+    std::unordered_map<std::string, GLuint> m_textures;   // filename -> GL texture id
+    void loadSceneTextures();
+    void deleteTextures();
+
+    // FBO (Lab 11)
+    FBO m_fbo;                          // canvas the scene is drawn into
+    FullscreenQuad m_fullscreenQuad;    // shows the canvas on screen
+    ShaderProgram m_textureShader;      // texture.vert / texture.frag
+    int m_fboWidth = 0, m_fboHeight = 0;     // size in real pixels
+
+    void makeFBO();
+    // draw two textures onto the quad
+    void paintTexture(GLuint sceneTex, GLuint bloomTex);
+
+    // Bloom
+    FBO m_pingpong[2];                 //GUIDE pingpongFBO[2]
+    ShaderProgram m_blurShader;
+    GLuint blurBrightParts();          // return blurred texture
+
+    // Instancing
+    //shapes with the same type + material, drawn together
+    struct InstanceBatch {
+        PrimitiveType type;
+        SceneMaterial material;
+        GLuint texId = 0;
+        bool castsShadow = true;
+        std::vector<glm::mat4> models;
+    };
+    static constexpr int MAX_INSTANCES = 250;   //my macbook limit
+    std::vector<InstanceBatch> m_batches;
+    void buildBatches();
+    void renderBatches(const ShaderProgram &shader, bool shadowPass);
+
+    // generated lanterns (hard-coded for final)
+    int m_sceneShapeCount = 0;
+    int m_lastLanternCount = 0;
+    void addGeneratedLanterns();
+
+    // Timing for instance
+    double m_timeSum = 0.0;
+    int m_timeFrames = 0;
+    void timedRenderScene();
 };

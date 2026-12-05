@@ -50,6 +50,13 @@ add_executable(${PROJECT_NAME}
     src/gl/shaderprogram.cpp
     src/camera/camera.h
     src/camera/camera.cpp
+    src/gl/fbo.h
+    src/gl/fbo.cpp
+    src/gl/texture.h
+    src/gl/texture.cpp
+    src/realtime_hdrbloom.cpp
+    src/realtime_instancing.cpp
+    src/realtime_timing.cpp
 
     src/mainwindow.h
     src/realtime.h
@@ -88,6 +95,9 @@ qt6_add_resources(${PROJECT_NAME} "Resources"
         resources/shaders/default.vert
         resources/shaders/shadow.vert
         resources/shaders/shadow.frag
+        resources/shaders/texture.vert
+        resources/shaders/texture.frag
+        resources/shaders/blur.frag
 )
 
 # GLEW: this provides support for Windows (including 64-bit)
