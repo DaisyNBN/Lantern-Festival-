@@ -251,6 +251,7 @@ void Realtime::sceneChanged() {
     deleteTextures();
     m_sceneShapeCount = int(m_renderData.shapes.size());   // json shapes only
     addGeneratedLanterns();                                 // + hard-coded lanterns
+    assignRandomWishes();
     loadSceneTextures();
     rebuildRenderLists();
 
@@ -283,6 +284,7 @@ void Realtime::settingsChanged() {
         // lantern slider moved -> regenerate + regroup
         if (!settings.sceneFilePath.empty() && settings.lanternCount != m_lastLanternCount) {
             addGeneratedLanterns();
+            assignRandomWishes();
             loadSceneTextures();
             rebuildRenderLists();
         }

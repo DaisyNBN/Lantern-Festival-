@@ -66,6 +66,7 @@ add_executable(${PROJECT_NAME}
     src/utils/sceneparser.h
     src/utils/shaderloader.h
     src/utils/aspectratiowidget/aspectratiowidget.hpp
+    src/realtime_wishes.cpp
 )
 
 # GLM: this creates its library and allows you to `#include "glm/..."`

@@ -132,6 +132,8 @@ private:
     int m_sceneShapeCount = 0;
     int m_lastLanternCount = 0;
     void addGeneratedLanterns();
+    // Random wishes
+    void assignRandomWishes();
 
     // Timing for instance
     double m_timeSum = 0.0;
