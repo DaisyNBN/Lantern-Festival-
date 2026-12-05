@@ -18,6 +18,13 @@ struct Settings {
     float shadowBias = 0.002f;
     // how wide the soft edge is, in world units
     float shadowSoftness = 0.15f;
+
+    bool hdr = true;          // tone mapping on/off
+    bool bloom = true;        // bloom on/off
+    float exposure = 1.0f;    //default exposure
+
+    bool instancing = true;   // instanced rendering on/off
+    int lanternCount = 0;
 };
 
 

@@ -31,6 +31,7 @@ private:
     void connectUploadFile();
     void connectSaveImage();
     void connectShadows();
+    void connectHdrBloomInstancing();
 
     Realtime *realtime;
     AspectRatioWidget *aspectRatioWidget;
@@ -60,6 +61,19 @@ private:
     QDoubleSpinBox *softnessBox;
     QSpinBox *mapSizeBox;
     QDoubleSpinBox *biasBox;
+
+    // HDR
+    QCheckBox *hdrBox;
+    QSlider *exposureSlider;
+    QDoubleSpinBox *exposureBox;
+
+    //Bloom
+    QCheckBox *bloomBox;
+
+    //Instancing
+    QCheckBox *instancingBox;
+    QSlider *lanternSlider;
+    QSpinBox *lanternBox;
 
 private slots:
     // From old Project 6

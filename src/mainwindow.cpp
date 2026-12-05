@@ -237,6 +237,58 @@ void MainWindow::initialize() {
     vLayout->addWidget(new QLabel("Bias:"));
     vLayout->addWidget(biasLayout);
 
+    //HDR widget
+    QLabel *hdr_label = new QLabel("HDR + Bloom");
+    hdr_label->setFont(font);
+    hdrBox = new QCheckBox("Tone mapping");
+    hdrBox->setChecked(settings.hdr);
+
+    QGroupBox *exposureLayout = new QGroupBox();
+    QHBoxLayout *lexp = new QHBoxLayout();
+    exposureSlider = new QSlider(Qt::Horizontal);
+    exposureSlider->setRange(1, 1000);
+    exposureSlider->setValue(int(std::lround(settings.exposure * 100)));
+    exposureBox = new QDoubleSpinBox();
+    exposureBox->setRange(0.01, 10.0);
+    exposureBox->setSingleStep(0.1);
+    exposureBox->setValue(settings.exposure);
+    lexp->addWidget(exposureSlider);
+    lexp->addWidget(exposureBox);
+    exposureLayout->setLayout(lexp);
+
+    //Bloom
+    bloomBox = new QCheckBox("Bloom");
+    bloomBox->setChecked(settings.bloom);
+
+    vLayout->addWidget(hdr_label);
+    vLayout->addWidget(hdrBox);
+    vLayout->addWidget(new QLabel("Exposure:"));
+    vLayout->addWidget(exposureLayout);
+    vLayout->addWidget(bloomBox);
+
+    //Instancing
+    QLabel *inst_label = new QLabel("Instancing");
+    inst_label->setFont(font);
+    instancingBox = new QCheckBox("Instanced rendering");
+    instancingBox->setChecked(settings.instancing);
+
+    QGroupBox *lanternLayout = new QGroupBox();
+    QHBoxLayout *llan = new QHBoxLayout();
+    lanternSlider = new QSlider(Qt::Horizontal);
+    lanternSlider->setRange(0, 3000);
+    lanternSlider->setValue(settings.lanternCount);
+    lanternBox = new QSpinBox();
+    lanternBox->setRange(0, 3000);
+    lanternBox->setValue(settings.lanternCount);
+    llan->addWidget(lanternSlider);
+    llan->addWidget(lanternBox);
+    lanternLayout->setLayout(llan);
+
+    vLayout->addWidget(inst_label);
+    vLayout->addWidget(instancingBox);
+    vLayout->addWidget(new QLabel("Generated lanterns:"));
+    vLayout->addWidget(lanternLayout);
+
     // From old Project 6
     // vLayout->addWidget(filters_label);
     // vLayout->addWidget(filter1);
@@ -262,7 +314,8 @@ void MainWindow::initialize() {
 
     // Set default values for near and far planes
     onValChangeNearBox(0.1f);
-    onValChangeFarBox(10.f);
+    //change from 10 to 100 for final
+    onValChangeFarBox(100.f);
 }
 
 void MainWindow::finish() {
@@ -281,6 +334,7 @@ void MainWindow::connectUIElements() {
     connectNear();
     connectFar();
     connectShadows();
+    connectHdrBloomInstancing();
 }
 
 
@@ -341,9 +395,7 @@ void MainWindow::onUploadFile() {
                                                               .append(QDir::separator())
                                                               .append("scenefiles")
                                                               .append(QDir::separator())
-                                                              .append("realtime")
-                                                              .append(QDir::separator())
-                                                              .append("required"), tr("Scene Files (*.json)"));
+                                                              .append("final"), tr("Scene Files (*.json)"));
     if (configFilePath.isNull()) {
         std::cout << "Failed to load null scenefile." << std::endl;
         return;
@@ -368,11 +420,9 @@ void MainWindow::onSaveImage() {
                                                         .append(QDir::separator())
                                                         .append("student_outputs")
                                                         .append(QDir::separator())
-                                                        .append("realtime")
+                                                        .append("final")
                                                         .append(QDir::separator())
-                                                        .append("required")
-                                                        .append(QDir::separator())
-                                                        .append(sceneName), tr("Image Files (*.png)"));
+                                                        .append(QString::fromStdString(sceneName)), tr("Image Files (*.png)"));
     std::cout << "Saving image to: \"" << filePath.toStdString() << "\"." << std::endl;
     realtime->saveViewportImage(filePath.toStdString());
 }
@@ -456,4 +506,34 @@ void MainWindow::connectShadows() {
     connect(biasBox, &QDoubleSpinBox::valueChanged, this, [this](double v) {
         biasSlider->setValue(int(std::lround(v * 10000)));
     });
+}
+
+void MainWindow::connectHdrBloomInstancing() {
+    connect(hdrBox, &QCheckBox::toggled, this, [this](bool on) {
+        settings.hdr = on;
+        realtime->settingsChanged();
+    });
+    connect(exposureSlider, &QSlider::valueChanged, this, [this](int v) {
+        exposureBox->setValue(v / 100.0);               // slider 1..1000 -> 0.01..10
+        settings.exposure = v / 100.f;
+        realtime->settingsChanged();
+    });
+    connect(exposureBox, &QDoubleSpinBox::valueChanged, this, [this](double v) {
+        exposureSlider->setValue(int(std::lround(v * 100)));
+    });
+    connect(bloomBox, &QCheckBox::toggled, this, [this](bool on) {
+        settings.bloom = on;
+        realtime->settingsChanged();
+    });
+
+    connect(instancingBox, &QCheckBox::toggled, this, [this](bool on) {
+        settings.instancing = on;
+        realtime->settingsChanged();
+    });
+    connect(lanternSlider, &QSlider::valueChanged, this, [this](int v) {
+        lanternBox->setValue(v);
+        settings.lanternCount = v;
+        realtime->settingsChanged();
+    });
+    connect(lanternBox, &QSpinBox::valueChanged, lanternSlider, &QSlider::setValue);
 }

@@ -17,8 +17,11 @@ struct Light {
 
 in vec3 worldPos;
 in vec3 worldNormal;
+in vec2 uv;
 
-out vec4 fragColor;
+//GUIDE: https://learnopengl.com/Advanced-Lighting/Bloom
+layout(location = 0) out vec4 fragColor;     //GUIDE FragColor  -> attachment 0
+layout(location = 1) out vec4 brightColor;   //GUIDE  BrightColor -> attachment 1
 
 uniform float ka;
 uniform float kd;
@@ -30,6 +33,12 @@ uniform vec3 cSpecular;
 uniform float shininess;
 
 uniform vec3 camPos;
+
+// texture (extra credit)
+uniform bool useTexture;     // false -> normal Phong, no texture
+uniform sampler2D tex;       // which texture unit to read from
+uniform vec2 repeatUV;       // (repeatU, repeatV)
+uniform float blend;
 
 uniform int numLights;
 uniform Light lights[MAX_LIGHTS];
@@ -95,7 +104,17 @@ void main() {
     vec3 N = normalize(worldNormal);
     vec3 V = normalize(camPos - worldPos);
 
+    // diffuse color
+    vec3 diffuseColor = kd * cDiffuse;
+    vec3 texColor = vec3(1.0);                               //WISH TEXTURE: texture declare outside the if
+
+    if (useTexture) {
+        texColor = texture(tex, uv * repeatUV).rgb;        //WISH TEXTURE no need to declare here
+        diffuseColor = mix(diffuseColor, texColor, blend); // (1-blend)*a + blend*b
+    }
+
     vec3 color = ka * cAmbient;
+    if (useTexture) color *= mix(vec3(1.0), texColor, blend);   //WISH TEXTURE tints the glow
 
     for (int i = 0; i < numLights; i++) {
         Light light = lights[i];
@@ -126,15 +145,24 @@ void main() {
 
         float NdotL = dot(N, L);
         if (NdotL > 0.0) {
-            color += lightColor * kd * cDiffuse * NdotL;
+            color += lightColor * diffuseColor * NdotL;
         }
 
         vec3 R = 2.0 * dot(N, L) * N - L;
         float RdotV = dot(R, V);
         if (RdotV > 0.0) {
-            color += lightColor * ks * cSpecular * pow(RdotV, shininess);
+            float specPow = (shininess > 0.0) ? pow(RdotV, shininess) : 1.0;
+            color += lightColor * ks * cSpecular * specPow;
         }
     }
 
-    fragColor = vec4(color, 1.0);
+    fragColor = vec4(color, 1.0);    // no clamp for HDR
+
+    //GUIDE check whether fragment output is higher than threshold
+    //if so output as brightness color
+    float brightness = dot(fragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+    if (brightness > 1.0)
+        brightColor = vec4(fragColor.rgb, 1.0);
+    else
+        brightColor = vec4(0.0, 0.0, 0.0, 1.0);
 }
