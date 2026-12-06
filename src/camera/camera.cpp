@@ -98,3 +98,20 @@ glm::vec3 Camera::getLook() const {
 glm::vec3 Camera::getUp() const {
     return m_up;
 }
+// Camera path: put the camera at pos, looking at target. Up is reset to world up
+// so the flight never rolls, even if mouse rotation had tilted m_up.
+void Camera::lookAt(const glm::vec3 &pos, const glm::vec3 &target) {
+    m_pos = pos;
+    glm::vec3 look = target - pos;
+    const glm::vec3 worldUp(0.f, 1.f, 0.f);
+    // Keep the previous look direction if the target sits on the camera, or if
+    // looking (almost) straight up/down would make the view basis degenerate.
+    if (glm::length(look) > 1e-5f) {
+        look = glm::normalize(look);
+        if (std::abs(glm::dot(look, worldUp)) < 0.999f) {
+            m_look = look;
+            m_up = worldUp;
+        }
+    }
+    updateViewMatrix();
+}

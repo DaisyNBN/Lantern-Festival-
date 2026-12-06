@@ -33,6 +33,12 @@ private:
     void connectShadows();
     void connectHdrBloomInstancing();
 
+    // Fog / depth buffer / DoF / camera path (Ke), mainwindow_fogdof.cpp
+    void addKeControls(class QVBoxLayout *vLayout);
+    void addFogControls(class QVBoxLayout *vLayout);
+    void addDofControls(class QVBoxLayout *vLayout);
+    void addPathControls(class QVBoxLayout *vLayout);
+
     Realtime *realtime;
     AspectRatioWidget *aspectRatioWidget;
 

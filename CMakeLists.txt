@@ -67,6 +67,11 @@ add_executable(${PROJECT_NAME}
     src/utils/shaderloader.h
     src/utils/aspectratiowidget/aspectratiowidget.hpp
     src/realtime_wishes.cpp
+    src/realtime_fogdof.cpp
+    src/realtime_camerapath.cpp
+    src/camera/camerapath.h
+    src/camera/camerapath.cpp
+    src/mainwindow_fogdof.cpp
 )
 
 # GLM: this creates its library and allows you to `#include "glm/..."`
@@ -99,6 +104,8 @@ qt6_add_resources(${PROJECT_NAME} "Resources"
         resources/shaders/texture.vert
         resources/shaders/texture.frag
         resources/shaders/blur.frag
+        resources/shaders/fog.frag
+        resources/shaders/dof.frag
 )
 
 # GLEW: this provides support for Windows (including 64-bit)

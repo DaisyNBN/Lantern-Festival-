@@ -61,6 +61,10 @@ void Realtime::finish() {
     m_fullscreenQuad.destroy();
     m_textureShader.destroy();
     m_blurShader.destroy();
+    m_fogFbo.destroy();
+    m_dofFbo.destroy();
+    m_fogShader.destroy();
+    m_dofShader.destroy();
     this->doneCurrent();
 }
 
@@ -99,6 +103,8 @@ void Realtime::initializeGL() {
 
     m_textureShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/texture.frag");
     m_blurShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/blur.frag");
+    m_fogShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/fog.frag");
+    m_dofShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/dof.frag");
     m_fullscreenQuad.init();
     makeFBO();
 }
@@ -219,14 +225,55 @@ void Realtime::paintGL() {
     //draw the scene into canvas
     m_fbo.bind();
     timedRenderScene();
+    glDisable(GL_DEPTH_TEST);           // fullscreen passes below don't need depth testing
+
+    auto bindScreen = [&] {
+        glBindFramebuffer(GL_FRAMEBUFFER, screenFBO);
+        glViewport(0, 0, m_fboWidth, m_fboHeight);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    };
+
+    // Ke: depth buffer view goes straight to the screen (no tone mapping)
+    if (settings.showDepth) {
+        bindScreen();
+        applyFog(m_fbo.texture(0), m_fbo.texture(1));
+        glEnable(GL_DEPTH_TEST);
+        return;
+    }
+
+    GLuint sceneTex  = m_fbo.texture(0);
+    GLuint brightTex = m_fbo.texture(1);
+
+    // Ke: fog on the HDR scene + its bright parts
+    if (settings.fogEnabled) {
+        m_fogFbo.bind();
+        applyFog(sceneTex, brightTex);
+        sceneTex  = m_fogFbo.texture(0);
+        brightTex = m_fogFbo.texture(1);
+    }
+
     //bloom blur the bright parts (texture 1)
-    GLuint bloomTex = blurBrightParts();
+    GLuint bloomTex = blurBrightParts(brightTex);
+
+    // Ke: depth of field on scene + bloom, still HDR
+    if (settings.dofEnabled || settings.showCoC) {
+        GLuint dofBloom = settings.bloom ? bloomTex : 0;
+        if (settings.showCoC) {             // debug view: straight to the screen
+            bindScreen();
+            applyDof(sceneTex, dofBloom);
+            glEnable(GL_DEPTH_TEST);
+            return;
+        }
+        m_dofFbo.bind();
+        applyDof(sceneTex, dofBloom);
+        sceneTex = m_dofFbo.texture(0);
+        bloomTex = 0;                       // already added inside the DoF pass
+    }
 
     //draw the canvas onto the screen
-    glBindFramebuffer(GL_FRAMEBUFFER, screenFBO);
-    glViewport(0, 0, m_fboWidth, m_fboHeight);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    paintTexture(m_fbo.texture(0), bloomTex);   // scene + bloom
+    bindScreen();
+    paintTexture(sceneTex, bloomTex);   // scene + bloom
+    glEnable(GL_DEPTH_TEST);
 }
 
 void Realtime::resizeGL(int w, int h) {
@@ -246,6 +293,10 @@ void Realtime::sceneChanged() {
     std::cout << "Parsed scene: " << m_renderData.shapes.size() << " shapes, " << m_renderData.lights.size() << " lights" << std::endl;
     float aspect = float(size().width()) / float(size().height());
     m_camera.init(m_renderData.cameraData, aspect, settings.nearPlane, settings.farPlane);
+    // Ke: a new scene resets the camera, so stop any path playback
+    m_pathPlaying = false;
+    m_onPath = false;
+    notifyPathChanged();
 
     makeCurrent();
     deleteTextures();
@@ -275,6 +326,8 @@ void Realtime::sceneChanged() {
 
 void Realtime::settingsChanged() {
     m_camera.setPlanes(settings.nearPlane, settings.farPlane);
+    m_path.setClosed(settings.pathLoop);                // Ke: camera path
+    if (m_onPath && !m_pathPlaying) applyPathPose();    // e.g. toggling loop/constant speed while paused
     if (m_glReady) {
         makeCurrent();
         updateMeshes();
@@ -340,6 +393,12 @@ void Realtime::deleteTextures() {
 
 void Realtime::keyPressEvent(QKeyEvent *event) {
     m_keyMap[Qt::Key(event->key())] = true;
+
+    // Ke: camera path shortcuts (K = record keyframe, P = play/pause)
+    if (!event->isAutoRepeat()) {
+        if (event->key() == Qt::Key_K) addPathKeyframe();
+        if (event->key() == Qt::Key_P) togglePathPlayback();
+    }
 }
 
 void Realtime::keyReleaseEvent(QKeyEvent *event) {
@@ -366,6 +425,9 @@ void Realtime::mouseMoveEvent(QMouseEvent *event) {
         int deltaX = posX - m_prev_mouse_pos.x;
         int deltaY = posY - m_prev_mouse_pos.y;
         m_prev_mouse_pos = glm::vec2(posX, posY);
+
+        if (m_pathPlaying) return;   // Ke: the path owns the camera while playing
+        m_onPath = false;
 
         // Use deltaX and deltaY here to rotate
         float sensitivity = 0.005f;
@@ -394,8 +456,11 @@ void Realtime::timerEvent(QTimerEvent *event) {
     if (m_keyMap[Qt::Key_Space]) direction += glm::vec3(0.f, 1.f, 0.f);
     if (m_keyMap[Qt::Key_Control]) direction -= glm::vec3(0.f, 1.f, 0.f);
 
-    if (glm::length(direction) > 0.f) {
+    // Ke: while a camera path is playing it owns the camera; manual movement is ignored
+    bool pathMoved = updateCameraPath(deltaTime);
+    if (!pathMoved && glm::length(direction) > 0.f) {
         m_camera.translate(5.f * deltaTime * glm::normalize(direction));
+        m_onPath = false;
     }
 
     update(); // asks for a PaintGL() call to occur

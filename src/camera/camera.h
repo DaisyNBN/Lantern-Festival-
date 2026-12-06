@@ -18,6 +18,8 @@ public:
     void rotate(const glm::vec3 &axis, float angle);
     glm::vec3 getLook() const;
     glm::vec3 getUp() const;
+    // place the camera at pos looking toward target (used by camera paths)
+    void lookAt(const glm::vec3 &pos, const glm::vec3 &target);
 
 private:
     void updateViewMatrix();

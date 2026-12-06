@@ -8,6 +8,8 @@
 #include <QLabel>
 #include <QGroupBox>
 #include <QScrollArea>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <iostream>
 #include <cmath>
 
@@ -289,6 +291,9 @@ void MainWindow::initialize() {
     vLayout->addWidget(new QLabel("Generated lanterns:"));
     vLayout->addWidget(lanternLayout);
 
+    // Fog / depth buffer / DoF / camera path (Ke)
+    addKeControls(vLayout);
+
     // From old Project 6
     // vLayout->addWidget(filters_label);
     // vLayout->addWidget(filter1);
@@ -399,6 +404,19 @@ void MainWindow::onUploadFile() {
     if (configFilePath.isNull()) {
         std::cout << "Failed to load null scenefile." << std::endl;
         return;
+    }
+
+    // Ke: camera path files are JSON too. If one is picked here by mistake,
+    // load it as a camera path instead of failing to parse it as a scene.
+    QFile peek(configFilePath);
+    if (peek.open(QIODevice::ReadOnly)) {
+        QJsonObject root = QJsonDocument::fromJson(peek.readAll()).object();
+        if (root.contains("keyframes") && !root.contains("globalData")) {
+            std::cout << "\"" << configFilePath.toStdString()
+                      << "\" is a camera path, loading it as one." << std::endl;
+            realtime->loadCameraPath(configFilePath.toStdString());
+            return;
+        }
     }
 
     settings.sceneFilePath = configFilePath.toStdString();

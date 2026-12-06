@@ -22,6 +22,8 @@
 #include "gl/shadowmap.h"
 #include "gl/fbo.h"
 #include "gl/texture.h"
+#include "camera/camerapath.h"
+#include <functional>
 
 
 class Realtime : public QOpenGLWidget
@@ -32,6 +34,16 @@ public:
     void sceneChanged();
     void settingsChanged();
     void saveViewportImage(std::string filePath);
+
+    // Camera path controls (Ke)
+    bool loadCameraPath(const std::string &filePath);
+    bool saveCameraPath(const std::string &filePath);
+    void addPathKeyframe();
+    void clearCameraPath();
+    void togglePathPlayback();
+    void resetCameraPath();
+    // MainWindow sets this to update the keyframe count / play button
+    std::function<void(int numKeyframes, bool playing)> onPathChanged;
 
 public slots:
     void tick(QTimerEvent* event);                      // Called once per tick of m_timer
@@ -112,7 +124,7 @@ private:
     // Bloom
     FBO m_pingpong[2];                 //GUIDE pingpongFBO[2]
     ShaderProgram m_blurShader;
-    GLuint blurBrightParts();          // return blurred texture
+    GLuint blurBrightParts(GLuint brightTex);   // return blurred texture
 
     // Instancing
     //shapes with the same type + material, drawn together
@@ -139,4 +151,23 @@ private:
     double m_timeSum = 0.0;
     int m_timeFrames = 0;
     void timedRenderScene();
+
+    // Fog + depth of field (Ke), realtime_fogdof.cpp
+    FBO m_fogFbo;                      // fogged scene (0) + fogged bright parts (1)
+    FBO m_dofFbo;                      // HDR image after depth of field
+    ShaderProgram m_fogShader;         // texture.vert / fog.frag
+    ShaderProgram m_dofShader;         // texture.vert / dof.frag
+    void makeFogDofFBOs();
+    void applyFog(GLuint sceneTex, GLuint brightTex);   // draws into whatever FBO is bound
+    void applyDof(GLuint sceneTex, GLuint bloomTex);    // bloomTex = 0 -> no bloom added
+
+    // Camera path (Ke), realtime_camerapath.cpp
+    bool updateCameraPath(float deltaTime);   // true if the path moved the camera this tick
+    void applyPathPose();
+    void notifyPathChanged();
+    CameraPath m_path;
+    bool m_pathPlaying = false;
+    bool m_onPath = false;     // camera currently placed by the path (manual movement clears it)
+    float m_pathT = 0.f;       // playback progress in [0, 1]
+    float m_pathFocus = 10.f;  // camera-to-target distance, for DoF auto-focus
 };
