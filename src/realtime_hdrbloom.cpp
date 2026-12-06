@@ -9,12 +9,14 @@ void Realtime::makeFBO() {
     m_fboHeight = size().height() * m_devicePixelRatio;
     m_fbo.destroy();
     //m_fbo.create(m_fbo_width, m_fbo_height, GL_RGBA8, true); // 2 for 2 textures (0 for scene, 1 for bright parts)
-    m_fbo.create(m_fboWidth, m_fboHeight, GL_RGBA16F, true,2);   // float color buffer for HDR (not clamp)
+    // float color buffer for HDR (not clamp); depth as a texture for fog + DoF (Ke)
+    m_fbo.create(m_fboWidth, m_fboHeight, GL_RGBA16F, true, 2, true);
     //Bloom
     for (int i = 0; i < 2; i++) {
         m_pingpong[i].destroy();
         m_pingpong[i].create(m_fboWidth, m_fboHeight, GL_RGBA16F, false);
     }
+    makeFogDofFBOs();   // Ke: fog + depth of field targets, same size
 }
 
 //Lab 11 paintTexture + Bloom
@@ -30,7 +32,7 @@ void Realtime::paintTexture(GLuint sceneTex, GLuint bloomTex) {
     m_textureShader.setInt("bloomBlur", 1);
 
     m_textureShader.setInt("hdr", settings.hdr);
-    m_textureShader.setInt("bloom", settings.bloom);
+    m_textureShader.setInt("bloom", settings.bloom && bloomTex != 0);   // 0 = bloom already added (DoF)
     m_textureShader.setFloat("exposure", settings.exposure);
 
     m_fullscreenQuad.draw();
@@ -43,7 +45,7 @@ void Realtime::paintTexture(GLuint sceneTex, GLuint bloomTex) {
 }
 
 //Bloom
-GLuint Realtime::blurBrightParts() {
+GLuint Realtime::blurBrightParts(GLuint brightTex) {
     bool horizontal = true, first_iteration = true;
     const int amount = 20; //adjust this to speard glow further
 
@@ -55,7 +57,7 @@ GLuint Realtime::blurBrightParts() {
         m_pingpong[horizontal].bind();
         m_blurShader.setInt("horizontal", horizontal);
         // first pass reads the bright image, then the other ping-pong texture
-        glBindTexture(GL_TEXTURE_2D, first_iteration ? m_fbo.texture(1)
+        glBindTexture(GL_TEXTURE_2D, first_iteration ? brightTex
                                                      : m_pingpong[!horizontal].texture());
         m_fullscreenQuad.draw();
         horizontal = !horizontal;
