@@ -1,0 +1,39 @@
+{
+  "water": {
+    "position": [0, 0, 0],
+    "size": [100, 100],
+    "material": {
+      "ambient": [0.02, 0.08, 0.1],
+      "diffuse": [0.035, 0.18, 0.21],
+      "specular": [0.6, 0.6, 0.6],
+      "shininess": 28
+    }
+  },
+  "globalData": {
+    "ambientCoeff": 0.15,
+    "diffuseCoeff": 0.55,
+    "specularCoeff": 0.5
+  },
+  "cameraData": {
+    "position": [3, 3, 3],
+    "focus": [0, 2, 0],
+    "up": [0, 1, 0],
+    "heightAngle": 45
+  },
+  "groups": [
+    {
+      "lights": [
+        {
+          "type": "directional",
+          "color": [0.85, 0.82, 0.76],
+          "direction": [-1, -2, -1]
+        },
+        {
+          "type": "directional",
+          "color": [0.12, 0.18, 0.25],
+          "direction": [2, -1, 1]
+        }
+      ]
+    }
+  ]
+}

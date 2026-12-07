@@ -215,6 +215,25 @@ void MainWindow::initialize() {
     lbias->addWidget(biasBox);
     biasLayout->setLayout(lbias);
 
+        // sarah
+    // normal and bump map
+    QLabel *mapping_label = new QLabel();
+    mapping_label->setText("Water Mapping");
+    mapping_label->setFont(font);
+    normalMapping = new QCheckBox("Normal Mapping");
+    normalMapping->setChecked(settings.useNormalMapping);
+    bumpMapping = new QCheckBox("Bump Mapping");
+    bumpMapping->setChecked(settings.useBumpMapping);
+
+    // scrolling textures
+    QLabel *scroll_label = new QLabel();
+    scroll_label->setText("Scroll Type");
+    scroll_label->setFont(font);
+    simpleScroll = new QCheckBox("Simple");
+    simpleScroll->setChecked(settings.useSimpleScroll);
+    complexScroll = new QCheckBox("Complex");
+    complexScroll->setChecked(settings.useComplexScroll);
+
     vLayout->addWidget(uploadFile);
     vLayout->addWidget(saveImage);
     vLayout->addWidget(tesselation_label);
@@ -228,6 +247,12 @@ void MainWindow::initialize() {
     vLayout->addWidget(far_label);
     vLayout->addWidget(farLayout);
 
+    vLayout->addWidget(mapping_label);
+    vLayout->addWidget(normalMapping);
+    vLayout->addWidget(bumpMapping);
+    vLayout->addWidget(scroll_label);
+    vLayout->addWidget(simpleScroll);
+    vLayout->addWidget(complexScroll);
     vLayout->addWidget(shadows_label);
     vLayout->addWidget(shadowsBox);
     vLayout->addWidget(new QLabel("PCF radius (0 = hard):"));
@@ -340,6 +365,12 @@ void MainWindow::connectUIElements() {
     connectFar();
     connectShadows();
     connectHdrBloomInstancing();
+
+    // sarah
+    connect(normalMapping, &QCheckBox::toggled, this, &MainWindow::onNormalMappingChanged);
+    connect(bumpMapping, &QCheckBox::toggled, this, &MainWindow::onBumpMappingChanged);
+    connect(simpleScroll, &QCheckBox::toggled, this, &MainWindow::onSimpleScrollChanged);
+    connect(complexScroll, &QCheckBox::toggled, this, &MainWindow::onComplexScrollChanged);
 }
 
 
@@ -554,4 +585,45 @@ void MainWindow::connectHdrBloomInstancing() {
         realtime->settingsChanged();
     });
     connect(lanternBox, &QSpinBox::valueChanged, lanternSlider, &QSlider::setValue);
+}
+
+// sarah
+void MainWindow::onNormalMappingChanged(bool checked) {
+    settings.useNormalMapping = checked;
+
+    if (checked) {
+        bumpMapping->setChecked(false);
+    }
+
+    realtime->update();
+}
+
+void MainWindow::onBumpMappingChanged(bool checked) {
+    settings.useBumpMapping = checked;
+
+    if (checked) {
+        normalMapping->setChecked(false);
+    }
+
+    realtime->update();
+}
+
+void MainWindow::onSimpleScrollChanged(bool checked) {
+    settings.useSimpleScroll = checked;
+
+    if (checked) {
+        complexScroll->setChecked(false);
+    }
+
+    realtime->update();
+}
+
+void MainWindow::onComplexScrollChanged(bool checked) {
+    settings.useComplexScroll = checked;
+
+    if (checked) {
+        simpleScroll->setChecked(false);
+    }
+
+    realtime->update();
 }

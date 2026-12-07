@@ -63,6 +63,8 @@ bool SceneParser::parse(std::string filepath, RenderData &renderData) {
     SceneNode* root = fileReader.getRootNode();
     traverse(root, glm::mat4(1.0f), renderData);
 
+    // sarah
+    renderData.waterData = fileReader.getWaterData();
 
     return true;
 }

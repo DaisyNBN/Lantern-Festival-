@@ -170,4 +170,19 @@ private:
     bool m_onPath = false;     // camera currently placed by the path (manual movement clears it)
     float m_pathT = 0.f;       // playback progress in [0, 1]
     float m_pathFocus = 10.f;  // camera-to-target distance, for DoF auto-focus
+
+    // sarah
+    // Normal mapping, bump mapping, scrolling textures
+    ShaderProgram m_waterShader;
+    MeshBuffer m_waterMesh;
+    GLuint m_waterTexture = 0;
+    GLuint m_waterHeightTexture = 0;
+    bool m_hasWater = false;
+    float m_complexScrollTime = 0.f;
+    float m_simpleScrollTime = 0.f;
+    void initializeWater();
+    void cleanupWater();
+    void updateWaterMesh();
+    void renderWater();
+    void updateWaterAnimation(float deltaTime);
 };
