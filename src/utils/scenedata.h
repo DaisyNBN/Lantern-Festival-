@@ -167,3 +167,11 @@ struct SceneNode {
     std::vector<SceneLight*> lights;
     std::vector<SceneNode*> children;
 };
+
+// sarah
+struct SceneWaterData {
+    bool enabled = false;
+    glm::vec3 position = glm::vec3(0.f);
+    glm::vec2 size = glm::vec2(1.f);
+    SceneMaterial material;
+};

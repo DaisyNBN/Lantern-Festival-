@@ -15,6 +15,9 @@ struct RenderData {
     SceneGlobalData globalData;
     SceneCameraData cameraData;
 
+    // sarah
+    SceneWaterData waterData;
+
     std::vector<SceneLightData> lights;
     std::vector<RenderShapeData> shapes;
 };

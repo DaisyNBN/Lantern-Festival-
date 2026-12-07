@@ -81,6 +81,13 @@ private:
     QSlider *lanternSlider;
     QSpinBox *lanternBox;
 
+    // sarah
+    // Normal mapping, bump mapping, scrolling textures
+    QCheckBox *normalMapping;
+    QCheckBox *bumpMapping;
+    QCheckBox *simpleScroll;
+    QCheckBox *complexScroll;
+
 private slots:
     // From old Project 6
     // void onPerPixelFilter();
@@ -94,4 +101,11 @@ private slots:
     void onValChangeFarSlider(int newValue);
     void onValChangeNearBox(double newValue);
     void onValChangeFarBox(double newValue);
+
+    // sarah
+    // Normal mapping, bump mapping, scrolling textures
+    void onNormalMappingChanged(bool checked);
+    void onBumpMappingChanged(bool checked);
+    void onSimpleScrollChanged(bool checked);
+    void onComplexScrollChanged(bool checked);
 };

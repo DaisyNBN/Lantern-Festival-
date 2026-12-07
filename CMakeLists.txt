@@ -28,6 +28,7 @@ add_executable(${PROJECT_NAME}
     src/main.cpp
 
     src/realtime.cpp
+    src/realtime_water.cpp
     src/mainwindow.cpp
     src/settings.cpp
     src/utils/scenefilereader.cpp
@@ -42,6 +43,8 @@ add_executable(${PROJECT_NAME}
     src/shapes/cone.cpp
     src/shapes/cylinder.h
     src/shapes/cylinder.cpp
+    src/shapes/WaterPlane.h
+    src/shapes/WaterPlane.cpp
     src/gl/meshbuffer.h
     src/gl/meshbuffer.cpp
     src/gl/shadowmap.h
@@ -106,6 +109,10 @@ qt6_add_resources(${PROJECT_NAME} "Resources"
         resources/shaders/blur.frag
         resources/shaders/fog.frag
         resources/shaders/dof.frag
+        resources/shaders/water.vert
+        resources/shaders/water.frag
+        resources/images/waternormals.jpg
+        resources/images/water_height.png
 )
 
 # GLEW: this provides support for Windows (including 64-bit)

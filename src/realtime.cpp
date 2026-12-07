@@ -65,6 +65,7 @@ void Realtime::finish() {
     m_dofFbo.destroy();
     m_fogShader.destroy();
     m_dofShader.destroy();
+    cleanupWater();
     this->doneCurrent();
 }
 
@@ -107,6 +108,8 @@ void Realtime::initializeGL() {
     m_dofShader.load(":/resources/shaders/texture.vert", ":/resources/shaders/dof.frag");
     m_fullscreenQuad.init();
     makeFBO();
+    initializeWater();
+    updateWaterMesh();
 }
 
 // pass 1: draw depth from the moon into the shadow map
@@ -196,6 +199,7 @@ void Realtime::renderScene() {
     }
 
     m_shader.unbind();
+    renderWater();
 }
 
 void Realtime::setMaterialUniforms(const SceneMaterial &m, GLuint texId) {
@@ -305,6 +309,8 @@ void Realtime::sceneChanged() {
     assignRandomWishes();
     loadSceneTextures();
     rebuildRenderLists();
+    m_hasWater = m_renderData.waterData.enabled;
+    updateWaterMesh();
 
     // the moon = first directional light (same 8-light cap as paintGL)
     m_shadowLightIndex = -1;
@@ -463,6 +469,7 @@ void Realtime::timerEvent(QTimerEvent *event) {
         m_onPath = false;
     }
 
+    updateWaterAnimation(deltaTime);
     update(); // asks for a PaintGL() call to occur
 }
 

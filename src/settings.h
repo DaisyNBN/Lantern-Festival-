@@ -50,6 +50,14 @@ struct Settings {
     bool pathConstantSpeed = true; // arc-length parameterization
     bool pathAutoFocus = false;    // DoF focus distance = distance to the path's look target
     float pathDuration = 15.f;     // seconds for one pass over the whole path
+
+    // sarah
+    // Normal mapping, bump mapping, scrolling textures
+    bool useNormalMapping = false;
+    bool useBumpMapping = false;
+    float bumpStrength = 0.07f; // hardcoded
+    bool useSimpleScroll = false;
+    bool useComplexScroll = false;
 };
 
 

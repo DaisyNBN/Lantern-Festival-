@@ -65,6 +65,10 @@ SceneNode *ScenefileReader::getRootNode() const {
     return m_root;
 }
 
+SceneWaterData ScenefileReader::getWaterData() const {
+    return m_waterData;
+}
+
 // This is where it all goes down...
 bool ScenefileReader::readJSON() {
     // Read the file
@@ -104,7 +108,7 @@ bool ScenefileReader::readJSON() {
     }
 
     QStringList requiredFields = {"globalData", "cameraData"};
-    QStringList optionalFields = {"name", "groups", "templateGroups"};
+    QStringList optionalFields = {"name", "groups", "templateGroups", "water"};
     // If other fields are present, raise an error
     QStringList allFields = requiredFields + optionalFields;
     for (auto &field : scenefile.keys()) {
@@ -140,7 +144,74 @@ bool ScenefileReader::readJSON() {
         }
     }
 
+    if (scenefile.contains("water")) {
+        if (!parseWaterData(scenefile["water"].toObject())) {
+            return false;
+        }
+    }
+
     std::cout << "Finished reading " << file_name << std::endl;
+    return true;
+}
+
+bool ScenefileReader::parseWaterData(const QJsonObject &waterData) {
+    QJsonArray position = waterData["position"].toArray();
+    QJsonArray size = waterData["size"].toArray();
+    if (!waterData["material"].isObject()) {
+        std::cout << "water material must be an object" << std::endl;
+        return false;
+    }
+    QJsonObject material = waterData["material"].toObject();
+
+    if (position.size() != 3 || size.size() != 2) {
+        std::cout << "water needs position[3] and size[2]" << std::endl;
+        return false;
+    }
+
+    for (const QJsonValue &value : position) {
+        if (!value.isDouble()) return false;
+    }
+    for (const QJsonValue &value : size) {
+        if (!value.isDouble()) return false;
+    }
+
+    if (size[0].toDouble() <= 0 || size[1].toDouble() <= 0) {
+        std::cout << "water size must be positive" << std::endl;
+        return false;
+    }
+
+    m_waterData.position = glm::vec3(position[0].toDouble(), position[1].toDouble(), position[2].toDouble());
+    m_waterData.size = glm::vec2(size[0].toDouble(), size[1].toDouble());
+
+    SceneMaterial &mat = m_waterData.material;
+    mat.clear();
+    QJsonArray ambient = material["ambient"].toArray();
+    QJsonArray diffuse = material["diffuse"].toArray();
+    QJsonArray specular = material["specular"].toArray();
+
+    if (ambient.size() != 3 || diffuse.size() != 3 || specular.size() != 3) {
+        std::cout << "material colors must have 3 values" << std::endl;
+        return false;
+    }
+
+    for (int i = 0; i < 3; i++) {
+        if (!ambient[i].isDouble() || !diffuse[i].isDouble() || !specular[i].isDouble()) {
+            std::cout << "material colors must contain numbers" << std::endl;
+            return false;
+        }
+
+        mat.cAmbient[i] = ambient[i].toDouble();
+        mat.cDiffuse[i] = diffuse[i].toDouble();
+        mat.cSpecular[i] = specular[i].toDouble();
+    }
+
+    if (!material["shininess"].isDouble() || material["shininess"].toDouble() < 0) {
+        std::cout << "shininess must be a nonnegative number" << std::endl;
+        return false;
+    }
+
+    mat.shininess = material["shininess"].toDouble();
+    m_waterData.enabled = true;
     return true;
 }
 

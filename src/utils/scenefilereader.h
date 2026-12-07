@@ -26,6 +26,9 @@ public:
 
     SceneNode *getRootNode() const;
 
+    // sarah
+    SceneWaterData getWaterData() const;
+
 private:
     // The filename should be contained within this parser implementation.
     // If you want to parse a new file, instantiate a different parser.
@@ -47,4 +50,8 @@ private:
 
     SceneNode *m_root;
     std::vector<SceneNode *> m_nodes;
+
+    // sarah
+    bool parseWaterData(const QJsonObject &waterData);
+    SceneWaterData m_waterData;
 };
