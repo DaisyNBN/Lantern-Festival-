@@ -44,8 +44,12 @@ void Shape::insertVec2(std::vector<float> &data, glm::vec2 v) {
 
 void Shape::makeCapSlice(float y, bool facingUp, float currentTheta, float nextTheta) {
     glm::vec3 n(0.f, facingUp ? 1.f : -1.f, 0.f);
+    // auto capUV = [&](glm::vec3 p) {
+    //     return glm::vec2(p.x + 0.5f, facingUp ? -p.z + 0.5f : p.z + 0.5f);
+    // };
+    // caps use one plain spot of the texture
     auto capUV = [&](glm::vec3 p) {
-        return glm::vec2(p.x + 0.5f, facingUp ? -p.z + 0.5f : p.z + 0.5f);
+        return glm::vec2(0.25f, facingUp ? 0.9f : 0.12f);
     };
     float rStep = m_radius / m_param1;
 
