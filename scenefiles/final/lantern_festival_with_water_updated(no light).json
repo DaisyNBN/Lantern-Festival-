@@ -1,0 +1,1198 @@
+{
+  "name": "lantern_festival",
+  "water": {
+    "position": [0, 0, 0],
+    "size": [100, 100],
+    "material": {
+      "ambient": [0.003, 0.012, 0.015],
+      "diffuse": [0.0241, 0.1238, 0.1444],
+      "specular": [0.5, 0.5, 0.5],
+      "shininess": 28
+    }
+  },
+  "globalData": {
+    "ambientCoeff": 1.0,
+    "diffuseCoeff": 0.8,
+    "specularCoeff": 0.6
+  },
+  "cameraData": {
+    "position": [
+      -1.0,
+      2.0,
+      11.0
+    ],
+    "focus": [
+      0.5,
+      5.0,
+      -15.0
+    ],
+    "up": [
+      0,
+      1,
+      0
+    ],
+    "heightAngle": 45.0
+  },
+  "templateGroups": [
+    {
+      "name": "lantern",
+      "groups": [
+        {
+          "translate": [
+            0,
+            0.6,
+            0
+          ],
+          "scale": [
+            0.6,
+            1.0,
+            0.6
+          ],
+          "primitives": [
+            {
+              "type": "cylinder",
+              "ambient": [
+                3.2,
+                1.5,
+                0.45
+              ],
+              "diffuse": [
+                1.0,
+                0.85,
+                0.6
+              ],
+              "specular": [
+                0,
+                0,
+                0
+              ],
+              "shininess": 1.0,
+              "textureFile": "textures/lantern_wish.png",
+              "textureU": 1.0,
+              "textureV": 1.0,
+              "blend": 1.0
+            }
+          ]
+        },
+        {
+          "translate": [
+            0,
+            0.08,
+            0
+          ],
+          "scale": [
+            0.13,
+            0.13,
+            0.13
+          ],
+          "primitives": [
+            {
+              "type": "sphere",
+              "ambient": [
+                9.0,
+                5.0,
+                1.6
+              ],
+              "diffuse": [
+                1,
+                0.8,
+                0.4
+              ],
+              "specular": [
+                0,
+                0,
+                0
+              ],
+              "shininess": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lantern_lit",
+      "groups": [
+        {
+          "translate": [
+            0,
+            0.6,
+            0
+          ],
+          "scale": [
+            0.6,
+            1.0,
+            0.6
+          ],
+          "primitives": [
+            {
+              "type": "cylinder",
+              "ambient": [
+                3.2,
+                1.5,
+                0.45
+              ],
+              "diffuse": [
+                1.0,
+                0.85,
+                0.6
+              ],
+              "specular": [
+                0,
+                0,
+                0
+              ],
+              "shininess": 1.0,
+              "textureFile": "textures/lantern_wish.png",
+              "textureU": 1.0,
+              "textureV": 1.0,
+              "blend": 1.0
+            }
+          ]
+        },
+        {
+          "translate": [
+            0,
+            0.08,
+            0
+          ],
+          "scale": [
+            0.13,
+            0.13,
+            0.13
+          ],
+          "primitives": [
+            {
+              "type": "sphere",
+              "ambient": [
+                9.0,
+                5.0,
+                1.6
+              ],
+              "diffuse": [
+                1,
+                0.8,
+                0.4
+              ],
+              "specular": [
+                0,
+                0,
+                0
+              ],
+              "shininess": 1.0
+            }
+          ]
+        },
+        {
+          "translate": [
+            0,
+            0.08,
+            0
+          ],
+          "lights": [
+            {
+              "type": "point",
+              "color": [
+                0,
+                0,
+                0
+              ],
+              "attenuationCoeff": [
+                1.0,
+                0.35,
+                0.25
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "lights": [
+        {
+          "type": "directional",
+          "color": [
+            0.28,
+            0.33,
+            0.48
+          ],
+          "direction": [
+            0.349,
+            -0.452,
+            0.821
+          ]
+        }
+      ]
+    },
+    {
+      "translate": [
+        -17.0,
+        22.0,
+        -40.0
+      ],
+      "scale": [
+        5,
+        5,
+        5
+      ],
+      "primitives": [
+        {
+          "type": "sphere",
+          "ambient": [
+            3.2,
+            3.1,
+            2.7
+          ],
+          "diffuse": [
+            0,
+            0,
+            0
+          ],
+          "specular": [
+            0,
+            0,
+            0
+          ],
+          "shininess": 1.0
+        }
+      ]
+    },
+    {
+      "translate": [
+        2.6,
+        1.6,
+        3.4
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        29.1
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        3.7,
+        1.95,
+        1.6
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        74.3
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        2.9,
+        1.75,
+        -0.4
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        51.5
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -2.2,
+        2.0,
+        0.5
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        30
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -0.5,
+        3.2,
+        -4.0
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        30
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        1.5,
+        2.6,
+        -7.5
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        30
+      ],
+      "groups": [
+        {
+          "name": "lantern_lit"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -13.21,
+        11.304,
+        -23.487
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        6.5
+      ],
+      "scale": [
+        1.011,
+        1.011,
+        1.011
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -17.822,
+        10.095,
+        -25.747
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        3.4
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -9.311,
+        6.726,
+        -9.772
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        74.4
+      ],
+      "scale": [
+        0.887,
+        0.887,
+        0.887
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        4.06,
+        12.832,
+        -18.055
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        51.9
+      ],
+      "scale": [
+        0.969,
+        0.969,
+        0.969
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -34.727,
+        24.218,
+        -58.718
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        26.1
+      ],
+      "scale": [
+        0.893,
+        0.893,
+        0.893
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -4.902,
+        9.979,
+        -12.361
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        16.3
+      ],
+      "scale": [
+        1.024,
+        1.024,
+        1.024
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -7.216,
+        13.408,
+        -40.501
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        5.7
+      ],
+      "scale": [
+        0.868,
+        0.868,
+        0.868
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        5.562,
+        7.845,
+        -17.122
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        28.3
+      ],
+      "scale": [
+        1.026,
+        1.026,
+        1.026
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -9.114,
+        14.855,
+        -30.472
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        62.9
+      ],
+      "scale": [
+        0.923,
+        0.923,
+        0.923
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        1.328,
+        17.964,
+        -37.019
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        65.7
+      ],
+      "scale": [
+        0.936,
+        0.936,
+        0.936
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -29.341,
+        13.878,
+        -58.929
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        68.1
+      ],
+      "scale": [
+        0.896,
+        0.896,
+        0.896
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -21.954,
+        13.583,
+        -32.404
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        68.8
+      ],
+      "scale": [
+        1.022,
+        1.022,
+        1.022
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -13.15,
+        19.051,
+        -53.276
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        53.5
+      ],
+      "scale": [
+        1.024,
+        1.024,
+        1.024
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        15.536,
+        16.963,
+        -30.635
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        42.7
+      ],
+      "scale": [
+        1.049,
+        1.049,
+        1.049
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        4.474,
+        8.042,
+        -9.276
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        89.4
+      ],
+      "scale": [
+        1.097,
+        1.097,
+        1.097
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -4.055,
+        11.007,
+        -21.368
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        2.0
+      ],
+      "scale": [
+        0.989,
+        0.989,
+        0.989
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -10.944,
+        4.488,
+        -15.075
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        69.1
+      ],
+      "scale": [
+        0.889,
+        0.889,
+        0.889
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -3.632,
+        12.522,
+        -19.371
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        7.3
+      ],
+      "scale": [
+        0.985,
+        0.985,
+        0.985
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        19.643,
+        16.686,
+        -35.67
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        77.8
+      ],
+      "scale": [
+        0.934,
+        0.934,
+        0.934
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -6.111,
+        15.45,
+        -28.426
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        86.2
+      ],
+      "scale": [
+        0.895,
+        0.895,
+        0.895
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -7.791,
+        5.967,
+        -15.516
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        43.6
+      ],
+      "scale": [
+        1.027,
+        1.027,
+        1.027
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -16.964,
+        8.217,
+        -20.188
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        33.2
+      ],
+      "scale": [
+        1.02,
+        1.02,
+        1.02
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        14.328,
+        15.915,
+        -57.467
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        55.6
+      ],
+      "scale": [
+        1.053,
+        1.053,
+        1.053
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        8.713,
+        8.774,
+        -8.916
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        78.7
+      ],
+      "scale": [
+        1.089,
+        1.089,
+        1.089
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -4.234,
+        5.296,
+        -27.188
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        57.1
+      ],
+      "scale": [
+        0.869,
+        0.869,
+        0.869
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -6.582,
+        5.034,
+        -9.637
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        30.6
+      ],
+      "scale": [
+        0.866,
+        0.866,
+        0.866
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -6.491,
+        4.518,
+        -6.013
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        32.7
+      ],
+      "scale": [
+        0.858,
+        0.858,
+        0.858
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        8.046,
+        7.212,
+        -53.214
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        22.7
+      ],
+      "scale": [
+        0.954,
+        0.954,
+        0.954
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -15.174,
+        14.173,
+        -25.665
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        89.4
+      ],
+      "scale": [
+        0.99,
+        0.99,
+        0.99
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -19.604,
+        5.456,
+        -32.127
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        30.8
+      ],
+      "scale": [
+        0.929,
+        0.929,
+        0.929
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -22.966,
+        4.48,
+        -50.758
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        85.6
+      ],
+      "scale": [
+        1.008,
+        1.008,
+        1.008
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        1.179,
+        4.213,
+        -13.917
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        47.5
+      ],
+      "scale": [
+        1.144,
+        1.144,
+        1.144
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        13.711,
+        9.592,
+        -52.62
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        33.0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        2.101,
+        19.339,
+        -47.685
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        29.7
+      ],
+      "scale": [
+        0.917,
+        0.917,
+        0.917
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        32.395,
+        21.426,
+        -49.822
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        72.5
+      ],
+      "scale": [
+        1.095,
+        1.095,
+        1.095
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    },
+    {
+      "translate": [
+        -17.092,
+        13.878,
+        -45.953
+      ],
+      "rotate": [
+        0,
+        1,
+        0,
+        32.0
+      ],
+      "scale": [
+        0.859,
+        0.859,
+        0.859
+      ],
+      "groups": [
+        {
+          "name": "lantern"
+        }
+      ]
+    }
+  ]
+}
