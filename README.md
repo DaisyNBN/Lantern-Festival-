@@ -1,6 +1,10 @@
 # Lantern-Festival-
 CSCI 1230/2230 Final Project
 
+## Final Scene DEMO with Camera Path
+https://github.com/user-attachments/assets/e53c987d-9f65-4bf7-a813-e6ed3c2b1c51
+
+
 ## How to Run
 1. Clone the repo and open `CMakeLists.txt` in Qt Creator similar to all the other assignments in this class.
 3. Click Upload Scene File and open `scenefiles/final/lantern_festival_with_water_updated(no light).json`. If textures don't load, use `lantern_festival.json` instead.
