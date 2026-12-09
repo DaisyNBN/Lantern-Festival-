@@ -60,7 +60,7 @@ Recommended: Map Size 4096, PCF 5, Softness 0.15, Bias 0.0020.
 ## Existing Code, Libraries and Assets
 
 - No third-party libraries beyond what the CS 1230 stencil provides like Qt, GLM, and GLEW.
-- The merged renderer started from Kathleen's Project 5. Each of us also reused code from our own Project 5 and Lab 11 for our features.
+- The merged renderer started from Kathleen's Project 6 using her Project 5 realtime implementation. Each of us also reused code from our own Project 5/6 and Lab 11 for our features.
 - The water normal map comes from the [three.js repository](https://github.com/mrdoob/three.js/blob/dev/examples/textures/waternormals.jpg). The water height map was generated with GPT using that normal map as a reference.
 - The lantern festival scene and the handwritten wish texture were made by Ngan.
 - References: LearnOpenGL (HDR, Bloom, Instancing).
