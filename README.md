@@ -2,7 +2,7 @@
 CSCI 1230/2230 Final Project
 
 ## Final Scene DEMO with Camera Path
-https://github.com/user-attachments/assets/e53c987d-9f65-4bf7-a813-e6ed3c2b1c51
+https://github.com/user-attachments/assets/fc32a12f-92d8-4441-8898-fd2fda8eddc6
 
 
 ## How to Run
